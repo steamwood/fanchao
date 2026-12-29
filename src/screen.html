@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>返潮</title>
+<style>@@style@@</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol viewBox="0 0 24 24" id="speaker"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+ <symbol viewBox="0 0 24 24" id="quiet"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="pause"><path d="M8 4v16m8-16v16" stroke-width="3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="book"><path d="M5 3h14v18H5zM9 3v18m3-14h4m-4 4h4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="leave"><path d="M12 4H4v16h8m-2-8h12m-5-5 5 5-5 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="arrow"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+ <symbol viewBox="0 0 24 24" id="camera"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<main id="home">
+ <canvas id="glass" aria-hidden="true"></canvas>
+ <div class="splash">
+ <h1>返<span>潮</span></h1>
+ <button id="start" disabled>准备中</button>
+ </div>
+ <div class="prefs"><button class="volume"></button><button class="comfort" title="减弱镜头晃动和声音起伏"></button></div>
+ <p id="problem" role="alert" hidden></p>
+</main>
+<main id="field" hidden>
+ <header class="toolbar">
+  <div id="address"></div><button id="letter">留言</button>
+  <button id="openLog"><svg><use href="#book"/></svg>相册</button>
+  <button class="volume"></button>
+  <button id="hold"><svg><use href="#pause"/></svg>暂停</button>
+  <button id="leaveNow"><svg><use href="#leave"/></svg>退出</button>
+ </header>
+ <div id="view">
+   <canvas id="lens" aria-label="室内，可拖动视线和门扇，也可使用下方按钮"></canvas>
+   <div id="split" hidden><img id="reference" alt="楼上原照"><div id="blade"></div><b>十二楼</b><em>现场</em></div>
+   <div id="reel" hidden>
+     <output id="offset" for="time"></output>
+     <input type="range" id="time" min="0" max="300" value="150" aria-label="拖动查看快门前后">
+     <span>快门前</span><span>拍摄</span><span>快门后</span>
+   </div>
+   <div id="sub" hidden></div>
+   <div id="black"></div>
+   <div id="focus" hidden></div>
+ </div>
+ <nav id="route" aria-label="房间"><button data-r="hall">走道</button><button data-r="window">窗边</button><button data-r="bath">卫生间</button><button data-r="box">管井</button><button data-r="out">门口</button></nav>
+ <footer id="controls">
+   <div class="brief"><b id="section"></b><span id="task" aria-live="polite"></span></div>
+   <div class="acts"><button id="alt" hidden></button><button id="aux" hidden></button><button id="act" class="light"></button></div>
+ </footer>
+</main>
+<main id="page" hidden>
+ <article id="panel" class="paper">
+  <header class="docTop"><span id="pageTitle"></span><b id="folio"></b></header>
+  <section id="note" hidden></section><div id="pausePane" hidden>
+   <h2>已暂停</h2>
+   <div class="prefs"><button class="volume"></button><button class="comfort"></button></div>
+   <p>轻缓模式会减弱镜头晃动和声音起伏。</p>
+  </div>
+  <div id="logPane" hidden>
+   <div id="miniPlan"></div>
+   <div id="checks"></div>
+   <div id="photos"></div>
+   <div id="print" hidden><img id="photo" alt=""><div id="caption"></div><button id="old" hidden>查看快门原片</button></div>
+  </div>
+  <div class="menu"><button id="exit">退出</button><button id="back" class="ink">返回现场</button></div>
+ </article>
+</main>
+<script>
+'use strict';
+const media=@@media@@;
+@@scene@@
+@@audio@@
+@@weather@@
+@@game@@
+</script>
+</body></html>

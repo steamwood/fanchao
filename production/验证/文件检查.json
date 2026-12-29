@@ -1,0 +1,12 @@
+{
+  "gameSha256": "c307b3d8e9003793375d84e8cac0f1dbd2c12d00b951bbda25c5203caa1405fb",
+  "archiveSha256": "74e9b948679e53f27e94f467901353e573fd5802aafaf860aabce76b298afb83",
+  "size": 8112444,
+  "zipBytes": 6044759,
+  "originalProjectVerified": 35,
+  "archiveCRC": true,
+  "cleanBuildMatches": true,
+  "mediaMatched": 25,
+  "plates": 13,
+  "sounds": 12
+}
