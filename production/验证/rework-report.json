@@ -1,67 +1,67 @@
 {
  "path": [
+  "hall",
   "window",
-  "box",
   "bath",
-  "hall"
+  "box"
  ],
- "chosen": "window",
+ "chosen": "bath",
  "marks": {
-  "bath": false,
   "hall": false,
-  "window": false,
-  "box": false
+  "box": true,
+  "window": true,
+  "bath": true
  },
  "found": {
-  "window": true,
   "bath": true,
-  "hall": true
+  "hall": true,
+  "window": true
  },
  "test": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
  "url": "file:",
  "webgl": 0,
- "elapsed": 503.48180000058204,
- "quietSeconds": 53.690600000135646,
+ "elapsed": 526.2042999996163,
+ "quietSeconds": 53.868899999931955,
  "anomalies": [],
  "quietNoise": [],
  "beats": [
   [
-   331.2068999999679,
+   342.52639999979334,
    "darkExit",
    "tap0",
    true,
    true
   ],
   [
-   331.2068999999679,
+   342.52639999979334,
    "darkExit",
    "catch",
    true,
    true
   ],
   [
-   331.78189999997,
+   343.08599999979276,
    "darkExit",
    "tap1",
    true,
    true
   ],
   [
-   331.78189999997,
+   343.08599999979276,
    "darkExit",
    "catch",
    true,
    true
   ],
   [
-   333.3318999999756,
+   344.6326999997912,
    "darkExit",
    "tap2",
    true,
    true
   ],
   [
-   333.3318999999756,
+   344.6326999997912,
    "darkExit",
    "catch",
    true,
@@ -69,35 +69,35 @@
   ]
  ],
  "taps": [
-  3.347699999988055,
-  3.922599999988044,
-  5.4726999999880555
+  3.3070999999761534,
+  3.8680999999761516,
+  5.4133999999761535
  ],
  "saved": [
-  "window",
-  "box"
+  "bath",
+  "hall"
  ],
  "changed": true,
- "soft": true,
- "reply": false,
+ "soft": false,
+ "reply": true,
  "photos": 16,
- "peak": 0.21799606084823608,
+ "peak": 0.42305541038513184,
  "states": [
   "tap",
   "key",
   "entry",
   "light",
+  "saved",
   "move",
   "sill",
   "glass",
   "ready",
-  "saved",
+  "find",
+  "drip",
   "open",
   "inspect",
   "probe",
   "shut",
-  "find",
-  "drip",
   "leave",
   "stairs",
   "pipe",
@@ -114,11 +114,11 @@
   "tug",
   "testCatch",
   "tidy",
-  "leaf",
-  "testLeaf",
-  "checked",
   "floor",
   "testDrain",
+  "checked",
+  "leaf",
+  "testLeaf",
   "film",
   "send",
   "keys",
@@ -126,15 +126,15 @@
   "darkExit",
   "litExit",
   "exposure",
+  "drain",
+  "pool",
+  "trail",
+  "tracks",
   "locked",
   "lockedTest",
   "search",
   "morse",
   "answerGlass",
-  "drain",
-  "pool",
-  "trail",
-  "tracks",
   "seam",
   "recall",
   "portal",
@@ -147,10 +147,11 @@
   "last",
   "return",
   "choice",
+  "knockout",
   "listenEnd",
   "end"
  ],
- "wall": 513.383,
+ "wall": 535.896,
  "tests": [
   "wind-open-hold-release",
   "lock",

@@ -5,7 +5,7 @@ const fs=`
 precision highp float;
 uniform sampler2D lit,unlit,store,ending,lookPlate;
 uniform sampler2D frameA,frameB,wiping;
-uniform float gap,handle,wind;
+uniform float gap,handle,wind,downstairs;
 uniform float room,detail,water,wipe,torch,night,pulse,tag;
 uniform vec2 screen,span,look,beam;
 uniform vec3 eye;
@@ -35,6 +35,14 @@ vec3 plate(vec2 p,float power,float person){
    d=mix(d,back,min(1.,person));
  }
  vec3 b=texture2D(lit,u).rgb;
+ if(downstairs>.5){
+   // In 1104 keep the tenant's own joinery and furniture when the lamps go out.
+   float daylight=1.-smoothstep(120.,805.,p.x);
+   vec2 c=(p-vec2(838.,121.))*vec2(.65,1.);
+   vec2 n=(p-vec2(841.,22.))*vec2(.56,1.);
+   float fixture=1.-smoothstep(4.,14.,min(length(c),length(n)));
+   d=mix(b,vec3(.37,.33,.28),fixture)*mix(vec3(.195,.286,.417),vec3(.62,.73,.81),daylight);
+ }
  if(p.x<169. && p.y>192. && p.y<630.){
    vec2 g=p*vec2(.38,.011);
    float seed=hash(vec2(floor(g.x),9.));
@@ -50,9 +58,16 @@ vec3 plate(vec2 p,float power,float person){
  }
  return mix(d,b,power);
 }
+// Rays parallel to a slab never reach that wall. sign(0) used to collapse
+// the centre column to distance zero when the drawing buffer had odd width.
+vec2 exitDistance(vec2 r,vec2 origin,vec2 halfSize){
+ vec2 side=step(vec2(0.),r)*2.-1.;
+ vec2 run=halfSize-side*origin;
+ return mix(vec2(1.e6),run/max(abs(r),vec2(1.e-7)),step(vec2(1.e-7),abs(r)));
+}
 // Project a camera ray onto the wall, skirting and floor. Parallax changes with depth.
 vec3 hall(vec3 e,vec2 r,float power,float person,out vec3 hit){
- vec2 limits=(sign(r)*vec2(165.,297.)+vec2(0.,12.)-e.xy)/(r+vec2(.000001));
+ vec2 limits=exitDistance(r,e.xy-vec2(0.,12.),vec2(165.,297.));
  float dz=max(0.,min(f-e.z,min(limits.x,limits.y)));
  hit=e+vec3(r,1.)*dz;
  if(e.z<-.1 && hit.z<789.){
@@ -94,7 +109,7 @@ vec3 replayLeaf(vec2 r,vec2 p){
    if(k<266. && y> -265. && y<307.){
       return plate(base+vec2(133.-k,y),second,0.)*(1.-.6*sin(a));
    }
-   vec2 border=(sign(r)*vec2(132.,284.)+vec2(0.,22.)-p)/(r+vec2(.000001));
+   vec2 border=exitDistance(r,p-vec2(0.,22.),vec2(132.,284.));
    float dist=max(0.,min(253.,min(border.x,border.y)));
    vec2 q=base+(p+dist*r)*f/(f+dist);
    vec3 textureColor=texture2D(store,clamp(q,vec2(705.5,179.),vec2(969.,752.))/dim).rgb;
@@ -114,7 +129,7 @@ vec3 recess(vec2 r,vec2 panel,vec2 pixel){
  }else{
    // Rear of the closet, 253 units behind frame, including a feathered inspection torch.
    float d=253.;
-   vec2 side=(sign(r)*vec2(132.,284.)+vec2(0.,22.)-panel)/(r+vec2(.000001));
+   vec2 side=exitDistance(r,panel-vec2(0.,22.),vec2(132.,284.));
    float z=max(.0,min(d,min(side.x,side.y)));
    vec2 st=base+(panel+z*r)*f/(f+z);
    if(detail>.5 && st.x>775. && st.x<899. && st.y>390. && st.y<516.)st.x=1674.-st.x;
@@ -158,16 +173,24 @@ void main(){
     if(room<1.5 && loc.x>319. && loc.x<1365. && loc.y<870.){
        vec2 lightArea=abs(loc-vec2(1122.,511.));
        float lamp=1.-smoothstep(8.,18.,max(lightArea.x,lightArea.y));
+       if(downstairs>.5)lamp=0.;
        if(pulse>0.)image=mix(image,texture2D(frameA,coord+vec2(0.,.057)).rgb,lamp*pulse);
        else image+=vec3(.22,.139,.043)*lamp;
        float finger=texture2D(wiping,coord).r;
        float fog=.84*wipe*(1.-finger);
+       // Condensation is behind the pot on the downstairs sill.
+       float glass=1.;
+       if(downstairs>.5 && loc.y>732.){
+          float rim=45.+.23*clamp(loc.y-743.,0.,133.);
+          glass=1.-(1.-smoothstep(rim-3.,rim+2.,abs(loc.x-654.)))*smoothstep(737.,746.,loc.y);
+          fog*=glass;
+       }
        float lines=hash(floor(loc*.39));
        vec2 cell=loc*vec2(.21,.0042);
        float seed=hash(vec2(floor(cell.x),3.));
        float streak=smoothstep(.37,.499,abs(fract(cell.x)-.5))*(1.-smoothstep(.0,.39,fract(cell.y-seed*27.-time*(.08+.47*seed))))*step(.59,seed);
        vec3 blur=(texture2D(frameA,coord+.006).rgb+texture2D(frameA,coord-.007).rgb)*.5;
-       image=mix(image,mix(blur,vec3(.71,.764,.79)+.066*(lines-.5),.8),fog)+.17*streak;
+       image=mix(image,mix(blur,vec3(.71,.764,.79)+.066*(lines-.5),.8),fog)+.17*streak*glass;
     }
     if(room<1.5 && wp.x>1280.){
        if(seal>.5){
@@ -288,7 +311,7 @@ class Space{
  }
  async load(){
    const gl=this.gl;
-   this.frames={};await Promise.all(['lit','unlit','store','end','look','window','print','bath','flood','landing','lower','stairs','wet'].map(async(name,i)=>{
+   this.frames={};await Promise.all(['lit','unlit','store','end','look','window','print','bath','flood','landing','lower','stairs','wet','hall11','shaft11','pane11','bath11'].map(async(name,i)=>{
      const im=new Image();im.src=media[name];await im.decode();
      gl.activeTexture(gl.TEXTURE0+Math.min(i,5));gl.bindTexture(gl.TEXTURE_2D,this.frames[name]=gl.createTexture());
      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
@@ -297,6 +320,15 @@ class Space{
      for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
      if(i<5)gl.uniform1i(this.loc[name==='end'?'ending':name==='look'?'lookPlate':name],i);
    }));
+ }
+ // Reuse the original sampler slots. Switching floors is atomic with room entry.
+ suite(low){
+    if(this.low===low)return;
+    const g=this.gl;
+    const textures=low?['hall11','hall11','shaft11']:['lit','unlit','store'];
+    textures.forEach((key,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,this.frames[key]);});
+    g.uniform1f(this.loc.downstairs,low?1:0);
+    this.low=low;
  }
  pair(a,b=a){
     const g=this.gl;
@@ -320,9 +352,15 @@ class Space{
     this.gl.viewport(0,0,this.c.width,this.c.height);
     this.h=Math.min(900,1572*h/w);this.w=this.h*w/h;
  }
- draw(params){
+ draw(params,framing=null){
     const g=this.gl;
-    const v={...params,screen:[this.c.width,this.c.height],span:[this.w,this.h]};
+    // Match the actual cover crop if the device turned between exposure and review.
+    let span=[this.w,this.h];
+    if(framing){
+       const scale=Math.min(framing.span[0]/this.w,framing.span[1]/this.h);
+       span=[this.w*scale,this.h*scale];
+    }
+    const v={...params,screen:[this.c.width,this.c.height],span};
     for(const key in v){
        const val=v[key];
        if(typeof val==='number')g.uniform1f(this.loc[key],val);

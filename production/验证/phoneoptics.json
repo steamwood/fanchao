@@ -1,0 +1,62 @@
+[
+  {
+    "w": 390,
+    "h": 844,
+    "r": "window",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "r": "window",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "r": "window",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "r": "hall",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "r": "hall",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "r": "hall",
+    "cover": true,
+    "selected": true,
+    "album": true,
+    "original": true,
+    "gl": 0
+  }
+]

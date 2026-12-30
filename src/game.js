@@ -5,6 +5,12 @@ const timecode=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>('0'+x).slice(-2)).
 const areas=['hall','window','bath','box'],names={hall:'走道',window:'窗边',bath:'卫生间',box:'管井',out:'门口',landing:'楼道',stairs:'楼梯间'};
 const rooms={hall:0,box:0,window:1,bath:2,landing:3,stairs:4};
 const pairs={hall:['wet'],box:['wet'],window:['window','print'],bath:['bath','flood'],landing:['landing','lower'],stairs:['stairs']};
+const lowerPairs={hall:['hall11'],box:['hall11'],window:['pane11'],bath:['bath11']};
+function bindRoom(r,pass){
+ const low=pass===1;
+ space.suite(low);
+ space.pair(...(low&&lowerPairs[r]||pairs[r]));
+}
 const canvas=document.createElement('canvas');canvas.width=836;canvas.height=471;
 const pen=canvas.getContext('2d');
 let muted=false,soft=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,11 +34,11 @@ function settings(){
  });
 }
 const letters=[
- ['姐的留言','到12楼了吗？楼下又说家里漏水了。妈搬走都快一年了，水早就关了呀。\n\n两把钥匙都带了吧？长的开楼上，短的开楼下。进门前记得敲三下，妈以前老叮嘱咱俩。','走道、窗边、卫生间、管井都拍一下，开着动态照片。蓝胶带是我上回贴的，方便师傅找地方。'],
- ['姐的留言','刚问了，楼下说听着像滴水，还没找着哪儿湿了。\n\n11楼租客前几天搬走了。你下楼顺便听听楼梯边那根管子，师傅说两家用的是同一根。','两家户型一样。拿楼上拍的照片对一下，哪儿不一样就标出来。'],
- ['姐的留言','我上回去，客厅那扇窗得使劲推一下才能扣上。\n\n你再上去看一眼吧。要是没关严，帮我关好。','走道那扇门也试试，再听听卫生间里还有没有动静。走之前挑两个地方，照片各发一张就行。'],
- ['妈以前发的短信','听见你上楼了。拎着东西就别掏钥匙了，敲三下，妈给你开门。',''],
- ['我和姐','我　窗户没扣严，风一吹就响。现在关好了，地上也没水。\n\n姐　行，那我跟楼下说一声。钥匙你先拿着，明早我去取。','姐　走的时候把灯关了啊。']
+ ['姐的留言','明早就要把钥匙交给买家了。楼下1104刚发来张照片，说走道顶上多了块水印，正好在咱家管井底下。\n\n妈搬走那天我就关了总阀。物业师傅说，这几天下雨，也可能是窗缝进的水。','你帮我拍一下管井里头和门口那块地。窗台、卫生间地漏边上也留个底，干的也拍。师傅想先看照片，蓝胶带是他上回贴的。\n\n长钥匙开咱家。记得先敲三下，妈以前的规矩。'],
+ ['姐的留言','楼下房东刚回话了。他人在外地，租客也搬走了。他同意咱们进去看，物业给你的那把短钥匙就是他留的。\n\n租客走之前说，雨一下大就能听见滴答声。你下楼听听，楼梯拐角那根管子响不响。','两家户型一样，照着咱家的照片找就行。有没有水、窗户关没关严，跟咱家不一样的地方记一下。'],
+ ['姐的留言','我想起来了，咱家客厅那扇窗得使劲推一下才扣得上。你回去试试。\n\n关严了再听听，走道那扇门还响不响，卫生间还有没有滴水声。','挑两张看得清的发我，我转给师傅。'],
+  ['妈以前发的短信','听见你上楼了。拎着东西就别掏钥匙了，敲三下，妈给你开门。',''],
+ ['我和姐','我　窗户没扣上。我关好了，门也不响了。地上是干的。\n\n姐　行，照片我转过去了。明早我带师傅去看那块水印。','姐　短钥匙还给门岗。咱家的你先拿着，明早我来取。走的时候别忘了关灯。']
 ];
 function folder(){
  const s=S;
@@ -48,7 +54,7 @@ function note(n,callback){
 // The centre frame is the unchanged upstairs shot. Seeking can be done out of order.
 function loadPrint(r){
  const s=S;
- s.study=r;$('reel').classList.toggle('high',r==='bath'||r==='hall');space.pair(...pairs[r]);set('film');
+ s.study=r;$('reel').classList.toggle('high',r==='bath'||r==='hall');bindRoom(r,0);set('film');
  s.seek=s.saved[r]?.u??.5;s.lastSeek=s.seek;
  s.earliest=s.latest=s.seek;s.key='';
  $('time').value=Math.round(s.seek*300);controls();render(0);
@@ -67,20 +73,22 @@ function projectPrint(){
  const s=S,r=s.study,p=s.initial[r],u=s.seek,v=p.view;
  const a=ease((u-.53)/.41),b=ease((.475-u)/.4);
  const q={...v,look:[v.look[0]+b*13,v.look[1]-b*9],time:p.t+3*(u-.5)};
- if(!s.broken){
+ if(!s.broken&&u===.5){
+    space.draw(v,v);
+ }else if(!s.broken){
     // The take from before the repair. Nothing here can contradict the repair yet.
-    q.wind=.22+.48*a;q.time=p.t+3*(u-.5);
-    if(r==='window'){q.water=0;q.gap=.52+.43*a;q.wipe=b*.58;q.handle=1.;}
-    if(r==='bath'){q.water=0;q.torch=b*.31;q.beam=[54,84];}
-    if(r==='hall'){q.swing=.091*a;q.on=1-b*.41;q.water=0;}
-    if(r==='box'){q.swing=1-.19*b;q.beam=[171*a,143*b-52];}
-    space.draw(q);
+    q.wind=v.wind+(.7-v.wind)*a;q.time=v.time+3*(u-.5);
+    if(r==='window'){q.water=0;q.gap=v.gap+(.95-v.gap)*a;q.wipe=b*.58;q.handle=1.;}
+    if(r==='bath'){q.water=0;q.torch=v.torch+.31*b;q.beam=[v.beam[0]*(1-b)+54*b,v.beam[1]*(1-b)+84*b];}
+    if(r==='hall'){q.swing=v.swing+(.091-v.swing)*a;q.on=v.on*(1-b*.41);q.water=0;}
+    if(r==='box'){q.swing=v.swing-.19*b;q.beam=[v.beam[0]+171*a,v.beam[1]+143*b];}
+    space.draw(q,v);
  }else{
  if(r==='window'){q.water=a;q.wipe=b*.66;}
  if(r==='bath'){q.water=a;q.torch=b*.52;}
  if(r==='hall'){q.swing=.41*a;q.inside=1;q.on=1-b*.74;q.water=a*.7;q.leak=0;q.lever=ease((u-.56)/.25)*(1-ease((u-.81)/.17));}
  if(r==='box'){q.swing=(1-b*.29)*(1-a*.91);q.spot=1-.78*a;q.beam=[-144*a,-36+271*a];q.detail=a>.55?1:0;}
- space.draw(q);
+ space.draw(q,v);
  }
  $('offset').textContent='1204　'+names[r]+'　'+(u<.5?'−':u>.5?'+':'')+Math.abs((u-.5)*3).toFixed(2)+' 秒';
  $('black').style.opacity=0;$('focus').hidden=$('sub').hidden=true;
@@ -88,7 +96,7 @@ function projectPrint(){
 function keepPrint(){
  const s=S,r=s.study;
  projectPrint();
- const data={u:s.seek,room:r,pass:0,t:s.initial[r].t,label:names[r]+' · 选片',src:space.shot()};
+ const data={u:s.seek,room:r,view:structuredClone(space.view),pass:0,t:s.initial[r].t,label:names[r]+' · 选片',src:space.shot()};
  s.saved[r]=data;sound('release',.11,.57,1.05);s.cool=s.t+.43;
  const k=Object.keys(s.saved);
  if(k.length===2){
@@ -106,10 +114,10 @@ function syncPrints(){
  // The moving frame has leaked into the old still. Keep its original available for comparison.
  const s=S;
  for(const r of Object.keys(s.saved)){
-   const p=s.initial[r];p.original=p.src;space.pair(...pairs[r]);
-   s.study=r;s.seek=.99;projectPrint();p.src=space.shot();
+   const p=s.initial[r];p.original=p.src;bindRoom(r,0);
+   s.study=r;s.seek=.99;projectPrint();p.changedView=structuredClone(space.view);p.src=space.shot();
  }
- space.pair(...pairs.hall);
+ bindRoom("hall",2);
 }
 function shot(label,room=scene(),initial=false){
  const p={label,room,t:S.t,src:space.shot(),pass:S.pass};
@@ -130,9 +138,9 @@ function set(m){
  s.key='';s.help=false;s.cool=Math.max(s.cool,s.t+.18);s.gaze=0;s.aimed=false;
  if(m==='compare'||m==='exposure'){
     s.negative=false;s.checkedPrint=false;
-    s.split=.48;s.left=.48;s.right=.48;s.frozenLook=[s.x,s.y];$('reference').src=m==='compare'?s.initial[s.room].src:s.saved[s.room].src;
+    s.split=.48;s.left=.48;s.right=.48;s.referenceView=(m==='compare'?s.initial:s.saved)[s.room].view||s.initial[s.room].view;$('reference').src=m==='compare'?s.initial[s.room].src:s.saved[s.room].src;
     $('split').querySelector('b').textContent=m==='compare'?'12楼':'选片';
-    $('split').querySelector('em').textContent='现场';
+    $('split').querySelector('em').textContent=m==='compare'?'11楼':'现场';
  }
  if(m==='stairs'){s.distance=0;s.walking=false;s.steps=0;s.rested=false;}
  if(m==='open'){s.angle=0;s.beam=[-90,115];s.trace=[];}
@@ -163,7 +171,7 @@ function set(m){
 }
 const nextAfter=r=>(S.pass===2?{window:'locked',hall:'light',bath:'drain',box:'open'}:{window:'sill',hall:'light',bath:'find',box:'open'})[r];
 function enter(r,m){
- const s=S;s.room=r;s.glassLamp=1;space.pair(...pairs[r]);s.x=0;s.y=20;s.zoom=1;s.z=r==='box'?495:0;s.angle=0;s.splash=-10;
+ const s=S;s.room=r;s.glassLamp=1;bindRoom(r,s.pass);s.x=0;s.y=20;s.zoom=1;s.z=r==='box'?495:0;s.angle=0;s.splash=-10;
  s.inside=1;s.beam=[0,70];s.flash=-9;s.leak=0;s.shadow=-260;s.quiet=1;s.torch=0;s.wet=0;s.line='';
  s.changeAt=s.t;s.actor=0;s.second=1;s.far=0;s.spot=0;s.scan=0;
  if(r==='window')s.wet=0;
@@ -255,7 +263,7 @@ function controls(){
  default:return tidyActions(action);
  case 'film':{
      const seen=s.earliest<.24&&s.latest>.76;
-     return action(seen?'选这张':s.help?'播放中':'播放动态照片',seen?'再放一次':'',seen?'回到拍照时':'','拖动进度条，挑两处各存一张',names[s.study],!s.help);
+     return action(seen?'选这张':s.help?'播放中':'播放动态照片',seen?'再放一次':'',seen?'回到拍照时':'','拖动进度条，选两处看得清的',names[s.study],!s.help);
  }
  case 'close':return show(n,'');
  case 'tap':return action('敲门','','','敲三下　'+s.pattern.length+' / 3','1204');
@@ -264,14 +272,14 @@ function controls(){
  case 'move':return show(names[s.to]||'走道','','');
  case 'light':
    if(p===2)return action(lit?'关灯':'开灯',lit?'照地面':'','','顺着地上的水找',n);
-   if(p===1)return action(lit?'关灯':'开灯',s.sign?'看楼上照片':'','','开灯、关灯，看门框和地面');
-   return action(lit?'关灯':'开灯',lit&&s.sign?'拍走道':!lit&&!s.sign?'拍照':'','','开灯、关灯各拍一张');
+   if(p===1)return action(lit?'关灯':'开灯',s.sign?'对照楼上':'','','开灯、关灯，看门框和地面');
+   return action(lit?'关灯':'开灯',lit&&s.sign?'拍门口地面':!lit&&!s.sign?'拍照':'','','地砖反光，关灯和开灯各拍一张');
  case 'trail':return action('照下一块砖','回去开灯','','拖动手电照地面',n,s.t>=s.stepUntil);
  case 'tracks':return action('拍下脚印','回去开灯','','',n,t>1.75);
  case 'search':return action(s.help?'对焦中':'对焦','看相册','','找找对面哪扇窗亮着灯',n,!s.help);
  case 'morse':return action('敲玻璃','再看远处','','敲三下　'+s.windows.length+' / 3',n);
  case 'answerGlass':return action('拍窗户','重新敲','','',n,t>s.glassEnd+1.75);
- case 'drain':return action(s.help?'按住了':'按住地漏','凑近听','','按住地漏旁的蓝胶带',n,!s.help);
+ case 'drain':return action(s.help?'按住了':'按住地漏','凑近听','','按住地漏边缘',n,!s.help);
  case 'pool':return action('拍下水面','再按一次','','',n,t>3.75);
  case 'exposure':return action(!s.checkedPrint?'看相册照片':'看现场',s.checkedPrint?s.negative?'看选的照片':'看相册':'',s.checkedPrint?'看原图':'','左右拖动白线，对照照片',n);
  case 'sill':return action(s.help?'擦拭中':'擦玻璃','','','来回拖动，擦掉玻璃上的雾',n,!s.help);
@@ -288,7 +296,7 @@ function controls(){
  case 'record':return action('拍照','回看照片','','',n,t>1.1);
  case 'compare':{
    const checked=s.left<.27&&s.right>.73;
-   return action(checked?'不一样':'自动对比',checked?'一样':'',checked?'再看':'','左右拖动白线，对比两边',n,!s.help);
+   return action(checked?'不一样':'自动对比',checked?'一样':'',checked?'再看':'',({hall:'拖动白线，对照门口地面',window:'拖动白线，对照窗缝和窗台',bath:'拖动白线，对照地漏边的水迹',box:'拖动白线，对照管子和接头'})[r],n,!s.help);
  }
  case 'saved':return action(p===2?s.gate?'去管井':'打开相册':all()?p?'回楼上':'去楼下':'打开相册',p===1?'再对一次':'再检查','',''+(p===2?(s.gate?'管井门':'再查 '+['hall','window','bath'].filter(x=>!done(x)).map(x=>names[x]).join('、')):all()?(p?'可以上楼了':'可以下楼了'):'还差 '+hint()),n);
  case 'leave':return action(p?'上楼':'下楼','看相册','','',p?'1104':'1204');
@@ -452,6 +460,7 @@ function other(){
 function negative(on,original=false){
  const s=S,p=s.initial[s.room];
  s.negative=on;s.checkedPrint=true;
+ s.referenceView=original?p.view:on?p.changedView:s.saved[s.room].view;
  $('reference').src=original?p.original:on?p.src:s.saved[s.room].src;
  $('split').querySelector('b').textContent=original?'原图':on?'相册':'选片';
  s.split=.87;s.cool=s.t+.6;
@@ -619,7 +628,7 @@ function travelUpdate(t){
  }
  if(s.pass===0&&count()>=2&&!s.extra)cue('heel',d-.14,()=>{s.extra=true;sound('tap0',-.38,.37,.84,1130,.75);});
  if(k>.46&&!s.crossed){
-    s.crossed=true;s.room=s.to;space.pair(...pairs[s.to]);
+    s.crossed=true;s.room=s.to;bindRoom(s.to,s.pass);
     s.light=s.lamp;s.angle=0;s.z=s.to==='box'?135:s.to==='hall'&&s.from==='box'?276:0;
     s.wet=s.to==='landing'&&s.pass===1||s.room==='bath'&&s.broken?1:0;
     s.inside=1;s.leak=0;s.spot=0;s.actor=0;s.far=0;s.x=0;s.y=25;s.zoom=1;s.shadow=-212;
@@ -892,7 +901,9 @@ function render(dt){
  const gap=(p===1||s.sealed?0:s.gap+Math.abs(s.shake)*.12)+Math.abs(pull);
  const wind=m==='lockedTest'?1.94*ease((t-.86)/1.57)*(1-ease((t-3.06)/.69)):(r==='window'&&p===1)?0:s.flow;
 
- space.draw({time:s.t,wind,gap,handle,room:rooms[r],eye,look,on:s.light,detail,water:s.wet,wipe:foam,torch,night,tag,pulse:r==='window'?1-s.glassLamp:r==='bath'?Math.max(0,s.t-s.splash):0,beam:s.beam,swing:s.angle+shim,inside:s.inside,spot:s.spot,second:s.second,visitor:s.actor,lever:ease(latch/.2)*(1-ease((latch-.42)/.38)),leak:s.leak,fade,grain:soft?0:1,appearance:vis,remote:s.far,scan:s.scan,shadow:s.shadow});
+ // The room still changes. Only the physical camera is locked to the selected print.
+ const ref=m==='compare'||m==='exposure'?s.referenceView:null;
+ space.draw({time:s.t,wind,gap,handle,room:rooms[r],eye:ref?.eye||eye,look:ref?.look||look,on:s.light,detail,water:s.wet,wipe:foam,torch,night,tag,pulse:r==='window'?1-s.glassLamp:r==='bath'?Math.max(0,s.t-s.splash):0,beam:s.beam,swing:s.angle+shim,inside:s.inside,spot:s.spot,second:s.second,visitor:s.actor,lever:ease(latch/.2)*(1-ease((latch-.42)/.38)),leak:s.leak,fade,grain:soft?0:1,appearance:vis,remote:s.far,scan:s.scan,shadow:s.shadow},ref);
  $('black').style.opacity=dim;
  const focus=$('focus');focus.hidden=!['inspect','find','search'].includes(m);
  if(!focus.hidden){
@@ -901,7 +912,7 @@ function render(dt){
    let d=45-23*s.gaze;focus.style.width=focus.style.height=d+'px';
  }
  if(m==='compare'||m==='exposure'){
-   const b=$('split');b.style.left=E.offsetLeft+'px';b.style.width=E.clientWidth+'px';
+   const b=$('split');b.style.left=E.style.left;b.style.width=E.style.width;
    $('reference').style.clipPath='inset(0 '+(100-s.split*100)+'% 0 0)';
    $('blade').style.left=(s.split*100)+'%';
  }
@@ -925,7 +936,7 @@ function showPhoto(i){
    $('old').hidden=!p.original;
    $('old').textContent='看原图';
    $('old').onclick=()=>{let orig=$('photo').src===p.src;$('photo').src=orig?p.original:p.src;$('old').textContent=orig?'看相册里的照片':'看原图';};
-   $('caption').textContent=p.label+'　'+timecode(p.t);
+   $('caption').textContent=(p.pass===1?'11楼 ':'12楼 ')+p.label+'　'+timecode(p.t);
  }
  $('back').textContent=full?'返回相册':page==='done'?'再玩一次':page==='note'?'收起':'回到现场';
  $('exit').textContent=page==='done'?'返回首页':'退出';
@@ -939,7 +950,7 @@ function openPage(name){
  $('field').inert=true;$('page').hidden=false;
  $('pausePane').hidden=name!=='pause';$('logPane').hidden=!['done','log'].includes(name);
  $('note').hidden=name!=='note';
- const msg=letters[s.note];$('pageTitle').textContent=name==='note'?msg[0]:name==='pause'?'返潮':name==='done'?'返潮　·　完':'相册';
+ const msg=letters[s.note];$('pageTitle').textContent=name==='note'?msg[0]:name==='pause'?'交钥匙':name==='done'?'交钥匙　·　完':'相册';
  $('folio').textContent=(s.pass===1?'1104':'1204')+'　'+timecode(s.t);
  $('note').replaceChildren(msg[1]);const more=document.createElement('small');more.textContent=msg[2];$('note').append(more);
  if(s.note===4&&name==='note'){

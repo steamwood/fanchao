@@ -1,0 +1,358 @@
+{
+  "tag": "before",
+  "metrics": {
+    "width": 425,
+    "height": 921,
+    "deviceScaleFactor": 2.223529411764706,
+    "mobile": true
+  },
+  "tests": [
+    [
+      "compare-hall",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "compare-hall",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "compare-hall",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "compare-hall",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "compare-bath",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "compare-bath",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "compare-bath",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "compare-bath",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "compare-box",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "compare-box",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "compare-box",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "compare-box",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "compare-window",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "compare-window",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "compare-window",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "compare-window",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "exposure-hall",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "exposure-hall",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "exposure-hall",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "exposure-hall",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "exposure-bath",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "exposure-bath",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "exposure-bath",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "exposure-bath",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "exposure-box",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "exposure-box",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "exposure-box",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "exposure-box",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ],
+    [
+      "exposure-window",
+      0.25,
+      0.25,
+      1,
+      0.25
+    ],
+    [
+      "exposure-window",
+      0.5,
+      0.5,
+      1,
+      0.5
+    ],
+    [
+      "exposure-window",
+      0.75,
+      0.75,
+      1,
+      0.75
+    ],
+    [
+      "exposure-window",
+      0.72,
+      0.72,
+      1,
+      0.72
+    ]
+  ],
+  "evidence": {
+    "compare-hall": {
+      "mid": [
+        797,
+        1320,
+        10.22,
+        11.6
+      ],
+      "reference": true,
+      "floor": 1,
+      "pose": [
+        0,
+        37
+      ],
+      "gl": 0
+    },
+    "compare-bath": {
+      "mid": [
+        797,
+        1320,
+        0.34,
+        0.23
+      ],
+      "reference": true,
+      "floor": 1,
+      "pose": [
+        0,
+        37
+      ],
+      "gl": 0
+    },
+    "compare-box": {
+      "mid": [
+        797,
+        1320,
+        12.72,
+        6.55
+      ],
+      "reference": true,
+      "floor": 1,
+      "pose": [
+        0,
+        49
+      ],
+      "gl": 0
+    },
+    "compare-window": {
+      "mid": [
+        797,
+        1320,
+        0.68,
+        1.37
+      ],
+      "reference": true,
+      "floor": 1,
+      "pose": [
+        0,
+        25
+      ],
+      "gl": 0
+    },
+    "exposure-hall": {
+      "mid": [
+        797,
+        1320,
+        10.22,
+        11.6
+      ],
+      "reference": true,
+      "floor": 2,
+      "pose": [
+        0,
+        37
+      ],
+      "gl": 0
+    },
+    "exposure-bath": {
+      "mid": [
+        797,
+        1320,
+        0.26,
+        0.31
+      ],
+      "reference": true,
+      "floor": 2,
+      "pose": [
+        0,
+        37
+      ],
+      "gl": 0
+    },
+    "exposure-box": {
+      "mid": [
+        797,
+        1320,
+        12.72,
+        6.55
+      ],
+      "reference": true,
+      "floor": 2,
+      "pose": [
+        0,
+        49
+      ],
+      "gl": 0
+    },
+    "exposure-window": {
+      "mid": [
+        797,
+        1320,
+        0.56,
+        0.99
+      ],
+      "reference": true,
+      "floor": 2,
+      "pose": [
+        0,
+        25
+      ],
+      "gl": 0
+    }
+  },
+  "gl": 0
+}
