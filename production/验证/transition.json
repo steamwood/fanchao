@@ -1,0 +1,71 @@
+{
+  "views": [
+    [
+      1366,
+      768,
+      529,
+      529,
+      true
+    ]
+  ],
+  "mobile": false,
+  "mute": 0,
+  "live": 0.06549115478992462,
+  "frame": {
+    "mode": "darkExit",
+    "room": 0,
+    "frameRestored": true,
+    "lastPhotoOnCanvas": false,
+    "archiveChanged": true
+  },
+  "events": [
+    [
+      "depart",
+      "sw0",
+      302.2562999999989
+    ],
+    [
+      "darkExit",
+      "tap0",
+      303.1919999999979
+    ],
+    [
+      "darkExit",
+      "catch",
+      303.1919999999979
+    ],
+    [
+      "darkExit",
+      "tap1",
+      303.82949999999727
+    ],
+    [
+      "darkExit",
+      "catch",
+      303.82949999999727
+    ],
+    [
+      "darkExit",
+      "tap2",
+      304.7607999999962
+    ],
+    [
+      "darkExit",
+      "catch",
+      304.7607999999962
+    ],
+    [
+      "litExit",
+      "sw1",
+      305.37329999999554
+    ],
+    [
+      "litExit",
+      "drop0",
+      306.3482999999947
+    ]
+  ],
+  "gl": 0,
+  "external": 0,
+  "restart": true
+}

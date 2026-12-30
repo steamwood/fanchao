@@ -5,6 +5,7 @@ const fs=`
 precision highp float;
 uniform sampler2D lit,unlit,store,ending,lookPlate;
 uniform sampler2D frameA,frameB,wiping;
+uniform float gap,handle,wind;
 uniform float room,detail,water,wipe,torch,night,pulse,tag;
 uniform vec2 screen,span,look,beam;
 uniform vec3 eye;
@@ -15,6 +16,11 @@ const float f=1190.;
 float sat(float n){return clamp(n,0.,1.);}
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 plate(vec2 p,float power,float person){
+ // Lift the free end of the real tape on the jamb. Leave the adhesive edge in place.
+ if(wind>.0 && p.x>678. && p.x<707. && p.y>322. && p.y<360.){
+    float tip=smoothstep(686.,706.,p.x);
+    p.y+=tip*wind*(5.7+3.1*sin(14.*time));
+ }
  // The blue mark shifts while out of sight. Keep the casing grain continuous.
  if(tag>.0 && p.x>684. && p.x<707.){
     if(p.y>331. && p.y<355.)p.y-=33.;
@@ -128,7 +134,16 @@ void main(){
  vec2 r=(pixel+look)/f;
  if(room>.5){
     vec2 loc=base+(pixel+look)*eye.z;
-    vec2 coord=loc/dim;
+    // The right aluminium stile and its lever use the original window texture.
+    // A gap reveals the recessed rubber weatherstrip behind it.
+    vec2 wp=loc;
+    float seal=0.;
+    if(room<1.5 && wp.x>1110.){
+       float shift=gap*16.;
+       wp.x+=shift*smoothstep(1110.,1300.,wp.x)*(1.-smoothstep(1446.,1550.,wp.x));
+       if(wp.x>1372. && wp.x<1372.+shift)seal=1.;
+    }
+    vec2 coord=wp/dim;
     float beamDist=distance(pixel,beam);
     float bright=exp(-beamDist*beamDist/46500.);
     float wav=0.;
@@ -153,6 +168,31 @@ void main(){
        float streak=smoothstep(.37,.499,abs(fract(cell.x)-.5))*(1.-smoothstep(.0,.39,fract(cell.y-seed*27.-time*(.08+.47*seed))))*step(.59,seed);
        vec3 blur=(texture2D(frameA,coord+.006).rgb+texture2D(frameA,coord-.007).rgb)*.5;
        image=mix(image,mix(blur,vec3(.71,.764,.79)+.066*(lines-.5),.8),fog)+.17*streak;
+    }
+    if(room<1.5 && wp.x>1280.){
+       if(seal>.5){
+          float z=wp.x-1372.;
+          image=vec3(.032,.041,.043)+vec3(.18)*exp(-z*.76)+.021*hash(floor(loc));
+       }
+       vec2 a=wp-vec2(1427.,250.);
+       if(length(a)<112. && handle>.001){
+          float theta=1.52*handle;
+          vec2 back=mat2(cos(theta),-sin(theta),sin(theta),cos(theta))*a;
+          if(a.y>10.&&a.y<102.&&abs(a.x)<12.)
+             image=texture2D(frameA,vec2(wp.x>1430.?wp.x+11.:wp.x,wp.x>1430.?wp.y:379.+.16*a.y)/dim).rgb;
+          float outline=max(abs(back.x)-9.,abs(back.y-41.)-55.);
+          if(outline<1.5)image=mix(image,texture2D(frameA,(vec2(1427.,250.)+back)/dim).rgb,1.-smoothstep(.0,1.5,outline));
+       }
+       // Ribbon pinned to the rail. Its tip bends with local airflow.
+       vec2 d=wp-vec2(1391.,403.);
+       float bend=wind>1.?wind*1.15:wind*(1.15+.17*sin(time*12.));
+       vec2 v=mat2(cos(bend),-sin(bend),sin(bend),cos(bend))*d;
+       v.x+=wind*.061*v.y*sin(time*17.+v.y*.06);
+       float rim=max(abs(v.x)-9.,abs(v.y-46.)-53.);
+       if(rim<1.){
+          float hi=.67+.16*cos(v.y*.087+2.6*wind)+.22*hash(floor(wp));
+          image=mix(image,vec3(.054,.31,.54)*hi,1.-smoothstep(-.6,.9,rim));
+       }
     }
     if(room>2.5 && room<3.5){
       float edge=smoothstep(821.,826.,loc.y)*(1.-smoothstep(832.,894.,loc.y));

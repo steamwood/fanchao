@@ -37,12 +37,12 @@
   <button id="leaveNow"><svg><use href="#leave"/></svg>退出</button>
  </header>
  <div id="view">
-   <canvas id="lens" aria-label="室内，可拖动视线和门扇，也可使用下方按钮"></canvas>
-   <div id="split" hidden><img id="reference" alt="楼上原照"><div id="blade"></div><b>十二楼</b><em>现场</em></div>
+   <canvas id="lens" aria-label="拖动画面查看房间或开关门，也可以用下方按钮"></canvas>
+   <div id="split" hidden><img id="reference" alt="楼上拍的照片"><div id="blade"></div><b>12楼</b><em>现场</em></div>
    <div id="reel" hidden>
      <output id="offset" for="time"></output>
-     <input type="range" id="time" min="0" max="300" value="150" aria-label="拖动查看快门前后">
-     <span>快门前</span><span>拍摄</span><span>快门后</span>
+     <input type="range" id="time" min="0" max="300" value="150" aria-label="拖动查看拍照前后的画面">
+     <span>拍照前</span><span>拍摄</span><span>拍照后</span>
    </div>
    <div id="sub" hidden></div>
    <div id="black"></div>
@@ -60,13 +60,13 @@
   <section id="note" hidden></section><div id="pausePane" hidden>
    <h2>已暂停</h2>
    <div class="prefs"><button class="volume"></button><button class="comfort"></button></div>
-   <p>轻缓模式会减弱镜头晃动和声音起伏。</p>
+   <p>开了轻缓模式，镜头晃得少些，声音也会轻些。</p>
   </div>
   <div id="logPane" hidden>
    <div id="miniPlan"></div>
    <div id="checks"></div>
    <div id="photos"></div>
-   <div id="print" hidden><img id="photo" alt=""><div id="caption"></div><button id="old" hidden>查看快门原片</button></div>
+   <div id="print" hidden><img id="photo" alt=""><div id="caption"></div><button id="old" hidden>看原图</button></div>
   </div>
   <div class="menu"><button id="exit">退出</button><button id="back" class="ink">返回现场</button></div>
  </article>

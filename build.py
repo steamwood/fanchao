@@ -20,7 +20,7 @@ for wav in sorted((prod/'foley').glob('*.wav')):
         subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-c:a','libmp3lame','-q:a','2',str(out)],check=True)
     media[wav.stem]=inline(out,'audio/mpeg')
 doc=read('screen.html')
-for key,value in [('style',read('style.css')),('plan',read('plan.svg')),('cover',media['lit']),('media',json.dumps(media,separators=(',',':'))),('scene',read('scene.js')),('audio',read('audio.js')),('weather',read('weather.js')),('game',read('game.js'))]:
+for key,value in [('style',read('style.css')),('media',json.dumps(media,separators=(',',':'))),('scene',read('scene.js')),('audio',read('audio.js')),('weather',read('weather.js')),('game',read('draft.js')+'\n'+read('game.js'))]:
     doc=doc.replace('@@'+key+'@@',value)
 assert '@@' not in doc
 (root/'index.html').write_text(doc,encoding='utf8')

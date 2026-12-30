@@ -6,7 +6,7 @@ from io import BytesIO
 import sys
 
 root=Path(__file__).resolve().parent
-dest=root.parent / '返潮-离线版.zip'
+dest=root.parent / '返潮-最终离线版.zip'
 files=['index.html','先读我.txt']
 out=BytesIO()
 with ZipFile(out,'w') as z:

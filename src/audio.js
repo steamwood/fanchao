@@ -1,5 +1,6 @@
 // [source, in, length, level]. Heads trimmed against actual transients, times in seconds.
 const cues={
+ draft:['rain',2.8,10.5,11],
  drop0:['drop',.26,.86,14],drop1:['drop',4.10,.94,12],
  conduit:['pipe',.08,6.7,30],gurgle:['pipe',8.4,5.3,30],
  wipe0:['cloth2',4.45,.94,10],wipe1:['cloth2',5.64,1.34,12],
@@ -48,7 +49,7 @@ class RoomSound{
         this.clips[name]=await a.decodeAudioData(binary(name));
     })]);
     if(a.state==='closed')return;
-    this.bed('air',-.21);this.bed('rain',-.72);
+    this.bed('air',-.21);this.bed('rain',-.72);this.bed('draft',.45);
  }
  bed(k,pan){
    const a=this.ctx;
@@ -69,13 +70,19 @@ class RoomSound{
    src.connect(filter).connect(p).connect(level).connect(this.master);src.start();
    this.tones[k]={level,filter,p,mul};
  }
+ draft(force,soft){
+    const ch=this.tones.draft,t=this.ctx.currentTime;
+    ch.filter.type='bandpass';ch.filter.Q.value=1.48;
+    ch.filter.frequency.setTargetAtTime(380+force*450,t,.08);
+    ch.level.gain.setTargetAtTime(force*ch.mul*(soft?.71:1.29),t,.068);
+ }
  mix(mute,soft,depth,light,open,quiet,phase){
     const a=this.ctx;if(!a||a.state==='closed')return;
     const t=a.currentTime;
     this.master.gain.setTargetAtTime(mute?0:1.36,t,.014);
     this.fx.gain.setTargetAtTime(soft?.53:1,t,.15);
     for(const [key,v] of Object.entries(this.tones)){
-       const air=key==='air';
+       if(key==='draft')continue;const air=key==='air';
        const level=air ? (1-.43*depth)*(.79+.21*light) : (1-.76*depth+.25*open);
        v.level.gain.setTargetAtTime(v.mul*level*quiet*(1+.08*Math.sin(phase/(air?2.7:1.8))),t,quiet<.1?.07:.32);
        v.filter.frequency.setTargetAtTime(air?900+light*850+open*1140:7600-depth*4200,t,.18);

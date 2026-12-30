@@ -1,0 +1,19 @@
+{
+  "SHA256": {
+    "candidate": "946ac117e93592639ba8ba34069ce759f1daf89b1ead844d81548f0611c5682f",
+    "fix": "15682e9410a496c10c646e6691c0f2e1f0dbc69c845adedea7db3dcbabac325f",
+    "final": "aef6efec0c9e1c629239cf57e1ac15ae6c02fcd10570fe59762ccbe04bb20244",
+    "zip": "871e1461cff53e4501d0bb9993016842cc20a40af65b336584819429609ed526"
+  },
+  "candidateToFix": "only set and sw1 order",
+  "fixToFinalHTML": "only restore frame and pause preferences margins",
+  "equalOriginalAndEncodedMedia": 50,
+  "inlineMedia": 25,
+  "unchangedTests": {
+    "production/回归/rework.cjs": "aaabbd4c898a05bf6c6135143f40e0642901b64f095ca0f20ad36a7247e52b2a",
+    "production/回归/run.cjs": "a52072cfeef6cdfb56afa97d87a7a9d9423db852dd1f94f1124350e3a7ea44c1",
+    "production/回归/windsound.cjs": "08a814b0e280aa9a864efda1b18a00d77b922e2bab2e4d540c70123cdfed70d7"
+  },
+  "zipCRC": "pass",
+  "unpackedMatches": true
+}
